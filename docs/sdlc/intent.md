@@ -28,26 +28,34 @@ ETA. This is the target of the proof of value.
 An AI assistant watches the shared mailbox for status inquiries. For each one
 it:
 
-1. Identifies the shipment from the email.
+1. Identifies the shipment from the email. It tries the customer's PO
+   number, our PRO number and the BOL number. A PO number is matched only
+   within the sender's own customer account, because two customers can use
+   the same PO number.
 2. Looks up current status and ETA in the TMS reporting replica.
 3. Drafts a reply and marks it in the mailbox as ready for review.
 
 A rep reviews the draft, edits it if needed, and sends it. **The assistant
 never sends email on its own.**
 
-If the email has no usable identifier, or the identifier matches no load or
-more than one load, the assistant does not guess. It drafts a short reply
-asking the customer for their PRO or BOL number, which goes through the same
-rep review. (This default still needs validating; see open question 1.)
+If no identifier is found, or the identifier matches no load or more than one
+load, the assistant does not guess. That includes descriptions such as "the
+load going to Regina on Tuesday": matching on descriptions like that is
+deferred from the pilot. It drafts a short reply asking the customer for their
+PO, PRO or BOL number, and a rep reviews it like any other draft. (This default
+still needs validating; see open question 1.)
 
-The assistant leaves every non-status email untouched.
+The assistant reads every incoming email, including billing disputes and
+damage claims, to tell status inquiries apart from everything else. It drafts
+replies only for status inquiries. For any other email it takes no action: no
+draft, no marker, and no change to flags, folders or read state.
 
 ## 3. Users and stakeholders
 
 | Who | Role in this work |
 | --- | --- |
 | CS reps (8, Winnipeg, 7am-7pm Central) | Primary users. Review, edit and send drafts. A few reps take part in the pilot. |
-| Marisol, CS lead | Owns the rep workflow. Some reps fear being replaced, so the assistant is positioned as drafting help that reps stay in control of. |
+| Marisol, CS lead | Owns the rep workflow. Her team wants to stay in control of what goes to customers. The assistant prepares drafts, and reps decide what is sent and when. |
 | Customer logistics coordinators (~350 business customers) | Receive faster replies. They never deal with the assistant directly. |
 | Dispatchers (12) | Indirect: should get fewer status calls from reps. |
 | Dana Kowalski | Sponsor; owns the budget. |
@@ -79,6 +87,11 @@ The assistant leaves every non-status email untouched.
 - **Data residency.** Some customer contracts require data to stay in Canada.
   This applies to the model and to where email content is processed and
   stored.
+- **Mailbox access.** The assistant needs read access to the whole shared
+  mailbox, not just status emails. Email content it processes, including
+  billing and claims email, is covered by the data residency constraint. The
+  assistant keeps only what it needs to classify each email and to measure the
+  pilot.
 - **Honest ETAs.** TMS data can lag reality (for example, breakdowns), and the
   replica adds up to about 15 minutes of delay. Drafts must not state an ETA
   more confidently than the data supports.
@@ -123,13 +136,13 @@ confirm with Dana), covering status and ETA inquiries only.
 
 **Out of scope:** auto-send; billing, claims, refunds, appointment
 rescheduling and document requests; Samsara; Sage; ticketing; triaging or
-tagging non-status email.
+tagging non-status email; matching shipments from free-text descriptions.
 
 ## 8. Open questions
 
 | # | Question | Owner |
 | --- | --- | --- |
-| 1 | How do customers identify shipments (PRO, BOL, PO, other)? Validate the default for missing or ambiguous identifiers. Request 10-20 real anonymised sample emails. | Dana, Marisol |
+| 1 | Partly answered: most customers use their own PO number, some use our PRO, and some describe the load in words. Still open: validate the default for missing or ambiguous identifiers, and get 10-20 real anonymised sample emails. | Dana, Marisol |
 | 2 | Details of the TMS reporting replica (schema, refresh, reliability) and how we access it. | Raj |
 | 3 | Where the model is hosted and where data is processed, given the Canadian residency requirement. | Raj |
 | 4 | Does the 1-hour clock run only during staffed hours? Can we get a mailbox export for the baseline? | Dana, Raj |
@@ -139,3 +152,8 @@ tagging non-status email.
 | 8 | Confirm the Outlook integration route (API or MCP) and the permissions it needs on the shared mailbox. | Raj |
 | 9 | Agree the pilot quality guardrails: what counts as a "material" edit, the target edit rate and ETA correction rate, and the ETA correction rate that would justify adding Samsara. | Dana, Marisol |
 | 10 | Confirm that drafts can be matched to the emails reps actually send, so edit rate is measured automatically. | Raj |
+| 11 | What content from non-status emails may be logged or kept (for example classification results or audit logs), where is it kept, and for how long? | Raj, counsel |
+| 12 | Does counsel need to approve the assistant reading billing and claims email? | Dana, counsel |
+| 13 | Is the customer PO number stored in the TMS replica, and is it unique within each customer account? | Raj |
+| 14 | How do we tie the sender's email address to a customer account in the TMS? | Raj, Marisol |
+| 15 | Should matching shipments from free-text descriptions (for example "the load going to Regina on Tuesday") be added after the pilot? | Dana |

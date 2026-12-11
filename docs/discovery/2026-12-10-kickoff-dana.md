@@ -36,7 +36,7 @@ Date: 2026-12-10 · FDE: Jody · Client: Prairie Freight Co
 - Dana Kowalski: sponsor, Operations, owns budget line.
 - Greg: CFO, approves spend; cares about overtime cost and lost revenue.
 - Raj: IT manager; security, TMS, data residency; can block.
-- Marisol: CS lead; her reps will use the solution; some reps fear replacement.
+- Marisol: CS lead; her reps will use the solution; some reps have asked Marisol whether the AI will replace them.
 - Outside counsel: customer-facing communications.
 - Board: demo audience in ~6 weeks.
 
